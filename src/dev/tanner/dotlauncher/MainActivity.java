@@ -27,14 +27,10 @@ import java.util.*;
 
 public class MainActivity extends Activity {
 
-    // ---- Personalize here ----
-    static final String NAME = "TANNER";
-    static final String[] FAVORITES = {
-        "Netflix", "YouTube", "Crunchyroll", "Plex", "Disney", "Prime Video", "Apple TV",
-        "RetroArch", "Dolphin", "PPSSPP", "DraStic", "M64Plus",
-        "Red Bull", "Play Movies", "VPN Unlimited", "Play Store", "Settings"
-    };
-    static final int RED = 0xFFEB3B2D;
+    // Personalization lives in config.properties / config.local.properties (see README).
+    static final String NAME = Config.NAME;
+    static final String[] FAVORITES = Config.FAVORITES;
+    static final int RED = Config.ACCENT;
     static final int BG = 0xFF04060B;
 
     DotView view;
@@ -156,12 +152,16 @@ public class MainActivity extends Activity {
         void fetchWeather() {
             new Thread(new Runnable() { public void run() {
                 try {
+                    if (!Config.WEATHER) return;
+                    if (lat == null && !Double.isNaN(Config.LAT) && !Double.isNaN(Config.LON)) {
+                        lat = Config.LAT; lon = Config.LON;
+                    }
                     if (lat == null) {
                         JSONObject o = new JSONObject(http("https://ipwho.is/"));
                         lat = o.getDouble("latitude"); lon = o.getDouble("longitude");
                     }
                     String u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
-                        + "&current=temperature_2m,weather_code&temperature_unit=fahrenheit";
+                        + "&current=temperature_2m,weather_code&temperature_unit=" + Config.UNITS;
                     JSONObject c = new JSONObject(http(u)).getJSONObject("current");
                     tempStr = Math.round(c.getDouble("temperature_2m")) + "°";
                     wx = c.getInt("weather_code");

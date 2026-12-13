@@ -1,3 +1,7 @@
 build/
 debug.keystore
+*.keystore
+*.jks
 *.apk
+config.local.properties
+.DS_Store
