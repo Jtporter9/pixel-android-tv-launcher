@@ -1,7 +1,10 @@
 package dev.tanner.dotlauncher;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -48,7 +51,7 @@ public class MainActivity extends Activity {
     }
 
     static class Item {
-        String label; Intent intent; ResolveInfo ri; boolean[] logo;
+        String label; Intent intent; ResolveInfo ri; boolean[] logo; boolean sys; long installed;
         Item(String l, Intent i, ResolveInfo r) { label = l; intent = i; ri = r; }
     }
 
@@ -133,12 +136,24 @@ public class MainActivity extends Activity {
         }
 
         final Runnable ticker = new Runnable() { public void run() { tick(); h.postDelayed(this, 15000); } };
+        final BroadcastReceiver pkgs = new BroadcastReceiver() {
+            public void onReceive(Context c, Intent i) { load(); invalidate(); } };
+        boolean registered = false;
         void start() {
+            if (!registered) {
+                IntentFilter f = new IntentFilter();
+                f.addAction(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED);
+                f.addAction(Intent.ACTION_PACKAGE_REPLACED); f.addDataScheme("package");
+                ctx.registerReceiver(pkgs, f); registered = true;
+            }
             load();
             h.removeCallbacks(ticker);
             h.post(ticker);
         }
-        void stop() { h.removeCallbacks(ticker); }
+        void stop() {
+            h.removeCallbacks(ticker);
+            if (registered) { try { ctx.unregisterReceiver(pkgs); } catch (Exception e) {} registered = false; }
+        }
         void reset() { allMode = false; cur = favs; sel = 0; invalidate(); }
 
         void tick() {
@@ -191,7 +206,11 @@ public class MainActivity extends Activity {
                     if (pkg.equals(ctx.getPackageName()) || map.containsKey(pkg)) continue;
                     Intent i = new Intent(Intent.ACTION_MAIN).addCategory(cat)
                         .setClassName(pkg, r.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    map.put(pkg, new Item(r.loadLabel(pm).toString(), i, r));
+                    Item it = new Item(r.loadLabel(pm).toString(), i, r);
+                    int fl = r.activityInfo.applicationInfo.flags;
+                    it.sys = (fl & ApplicationInfo.FLAG_SYSTEM) != 0;
+                    try { it.installed = pm.getPackageInfo(pkg, 0).firstInstallTime; } catch (Exception e) {}
+                    map.put(pkg, it);
                 }
             }
             all = new ArrayList<>(map.values());
@@ -201,6 +220,13 @@ public class MainActivity extends Activity {
             for (String k : FAVORITES) {
                 Item f = find(k);
                 if (f != null && !favs.contains(f)) favs.add(f);
+            }
+            if (Config.AUTO_ADD) {
+                List<Item> extra = new ArrayList<>();
+                for (Item i : all) if (!i.sys && !favs.contains(i)) extra.add(i);
+                Collections.sort(extra, new Comparator<Item>() {
+                    public int compare(Item a, Item b) { return Long.compare(b.installed, a.installed); } });
+                favs.addAll(extra);
             }
             cur = allMode ? all : favs;
             if (sel >= cur.size()) sel = 0;
@@ -270,6 +296,7 @@ public class MainActivity extends Activity {
 
         static final int G = 12;
         static final String[][] LOGOS = {
+            {"moonlight", "000111100000/001110000000/011100000000/011100000000/111000000000/111000000000/111000000000/111000000000/011100000011/011110001110/001111111100/000011110000"},
             {"netflix", "110011001100/100110011001/001100110011/111111111111/100000000001/111111111111/100000000001/101110000001/101111100001/100000000001/111111111111/111111111111"},
             {"youtube", "000000000000/011111111110/111111111111/111101111111/111100111111/111100011111/111100011111/111100111111/111101111111/111111111111/011111111110/000000000000"},
             {"crunchyroll", "000000000000/111111111111/100000000001/100001100001/100111111001/100111111001/100111111001/100111111001/100001100001/100000000001/111111111111/000000000000"},

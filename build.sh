@@ -25,12 +25,13 @@ get() { # key
 jq_str() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 
 NAME=$(get name); FAVS=$(get favorites); ACCENT=$(get accent); WEATHER=$(get weather)
-UNITS=$(get units); LAT=$(get latitude); LON=$(get longitude)
+UNITS=$(get units); LAT=$(get latitude); LON=$(get longitude); AUTO=$(get auto_add_new_apps)
 [ -n "$NAME" ] || NAME=FRIEND
 [ -n "$ACCENT" ] || ACCENT=EB3B2D
 ACCENT=${ACCENT#\#}
 [ "$UNITS" = celsius ] || UNITS=fahrenheit
 [ "$WEATHER" = false ] && WEATHER=false || WEATHER=true
+[ "$AUTO" = false ] && AUTO=false || AUTO=true
 [ -n "$LAT" ] && LATJ="$LAT" || LATJ="Double.NaN"
 [ -n "$LON" ] && LONJ="$LON" || LONJ="Double.NaN"
 
@@ -50,6 +51,7 @@ final class Config {
     static final String[] FAVORITES = { $FAVJ };
     static final int ACCENT = 0xFF$ACCENT;
     static final boolean WEATHER = $WEATHER;
+    static final boolean AUTO_ADD = $AUTO;
     static final String UNITS = "$UNITS";
     static final double LAT = $LATJ;
     static final double LON = $LONJ;

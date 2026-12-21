@@ -115,10 +115,13 @@ Then edit `config.local.properties`:
 |---|---|---|
 | `name` | Shown after "HELLO" | `name=ALEX` |
 | `favorites` | Apps on the main list, in order, comma separated. Matched against the app's label: exact match first, then "starts with", then "contains". Apps that are not installed are skipped. | `favorites=Netflix,YouTube,Plex,Settings` |
+| `auto_add_new_apps` | `true` (default): every app you install later (not system apps) is added to the end of the list automatically, newest first. `false`: only `favorites` and All Apps. | `auto_add_new_apps=false` |
 | `accent` | Highlight color, hex RRGGBB | `accent=2DD4BF` |
 | `weather` | `true` or `false` | `weather=false` |
 | `units` | `fahrenheit` or `celsius` | `units=celsius` |
 | `latitude`, `longitude` | Fixed location. Leave blank to guess from your IP address. | `latitude=51.5` |
+
+**New apps:** with `auto_add_new_apps=true` (the default), an app you install from the Play Store appears on the list as soon as you return Home. It goes right after your favorites, newest first. The list wraps, so press **Up** from the first item to reach the end. To pin it into your main order, add its label to `favorites` and rebuild.
 
 Tip: to see exact app labels, run `adb shell pm list packages -3` for user apps, or open the
 **All Apps** list on the launcher (press Right).
