@@ -25,7 +25,7 @@ get() { # key
 jq_str() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 
 NAME=$(get name); FAVS=$(get favorites); ACCENT=$(get accent); WEATHER=$(get weather)
-UNITS=$(get units); LAT=$(get latitude); LON=$(get longitude); AUTO=$(get auto_add_new_apps)
+UNITS=$(get units); LAT=$(get latitude); LON=$(get longitude); AUTO=$(get auto_add_new_apps); EXCL=$(get auto_add_exclude)
 [ -n "$NAME" ] || NAME=FRIEND
 [ -n "$ACCENT" ] || ACCENT=EB3B2D
 ACCENT=${ACCENT#\#}
@@ -42,6 +42,12 @@ for a in "${ARR[@]}"; do
   a=$(printf '%s' "$a" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
   [ -n "$a" ] && FAVJ="$FAVJ\"$(jq_str "$a")\", "
 done
+EXJ=""
+IFS=',' read -ra XARR <<< "$EXCL"
+for a in "${XARR[@]:-}"; do
+  a=$(printf '%s' "$a" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  [ -n "$a" ] && EXJ="$EXJ\"$(jq_str "$a")\", "
+done
 NAME_UP=$(printf '%s' "$NAME" | tr '[:lower:]' '[:upper:]')
 cat > build/gen/dev/tanner/dotlauncher/Config.java <<JAVA
 package dev.tanner.dotlauncher;
@@ -52,6 +58,7 @@ final class Config {
     static final int ACCENT = 0xFF$ACCENT;
     static final boolean WEATHER = $WEATHER;
     static final boolean AUTO_ADD = $AUTO;
+    static final String[] AUTO_EXCLUDE = { $EXJ };
     static final String UNITS = "$UNITS";
     static final double LAT = $LATJ;
     static final double LON = $LONJ;

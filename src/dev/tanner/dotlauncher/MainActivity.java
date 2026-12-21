@@ -223,13 +223,22 @@ public class MainActivity extends Activity {
             }
             if (Config.AUTO_ADD) {
                 List<Item> extra = new ArrayList<>();
-                for (Item i : all) if (!i.sys && !favs.contains(i)) extra.add(i);
+                for (Item i : all) if (!i.sys && !favs.contains(i) && !excluded(i.label)) extra.add(i);
                 Collections.sort(extra, new Comparator<Item>() {
                     public int compare(Item a, Item b) { return Long.compare(b.installed, a.installed); } });
                 favs.addAll(extra);
+                StringBuilder sb = new StringBuilder();
+                for (Item i : extra) sb.append(i.label).append(" | ");
+                android.util.Log.i("DotHome", "auto-added: " + sb);
             }
             cur = allMode ? all : favs;
             if (sel >= cur.size()) sel = 0;
+        }
+
+        static boolean excluded(String label) {
+            String l = label.toLowerCase(Locale.US);
+            for (String x : Config.AUTO_EXCLUDE) if (!x.isEmpty() && l.contains(x.toLowerCase(Locale.US))) return true;
+            return false;
         }
 
         Item find(String k) {
