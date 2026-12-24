@@ -6,6 +6,15 @@ weather, and a short list of your favorite apps, each with a little dot-matrix l
 
 ![Screenshot](docs/screenshot.png)
 
+<details open>
+<summary>More screenshots</summary>
+
+| Home | Selected app (custom logo) | Emulators |
+|---|---|---|
+| ![Home](docs/screenshots/home.jpg) | ![Disney+](docs/screenshots/disney-selected.jpg) | ![Emulators](docs/screenshots/emulators.jpg) |
+
+</details>
+
 - **About 20 KB**, plain Java, no libraries, no Gradle, no ads, no analytics, no accounts.
 - **Light on RAM.** It draws everything itself instead of loading rows of artwork and recommendations.
 - **Reversible.** Nothing is flashed and no root is needed. One script puts your old home screen back.
