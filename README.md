@@ -89,6 +89,11 @@ Requirements on your computer: macOS, Linux or Windows (WSL), Java 11 or newer, 
    Giving the box a fixed IP in your router's settings saves trouble later.
 
 ## Step 2: Get adb and the build tools
+Get the code first:
+
+    git clone https://github.com/Jtporter9/pixel-android-tv-launcher.git
+    cd pixel-android-tv-launcher
+
 **adb** (Android platform-tools):
 
     # macOS
@@ -129,7 +134,7 @@ Then edit `config.local.properties`:
 | `accent` | Highlight color, hex RRGGBB | `accent=2DD4BF` |
 | `weather` | `true` or `false` | `weather=false` |
 | `units` | `fahrenheit` or `celsius` | `units=celsius` |
-| `latitude`, `longitude` | Fixed location. Leave blank to guess from your IP address. | `latitude=51.5` |
+| `latitude`, `longitude` | Fixed location. Set both, or leave both blank to guess from your IP address. | `latitude=51.5`, `longitude=-0.12` |
 
 **New apps:** with `auto_add_new_apps=true` (the default), an app you install from the Play Store appears on the list as soon as you return Home. It goes right after your favorites, newest first. The list wraps, so press **Up** from the first item to reach the end. To pin it into your main order, add its label to `favorites` and rebuild.
 
@@ -190,7 +195,8 @@ Logos live in the `LOGOS` table near the top of the `DotView` class in
 
 The first entry whose name fragment is contained in the app's label (case-insensitive) is used. Apps
 without an entry get an automatic dot version of their own icon, which looks fine for simple icons and
-blobby for detailed ones. After editing, run `./build.sh` and `./install.sh <ip>` again.
+blobby for detailed ones. Built-in logos: Netflix, YouTube, Crunchyroll, Plex, Disney+, Prime Video, Apple TV, Settings,
+Moonlight, Red Bull TV, VPN apps, and a gamepad for RetroArch, Dolphin, PPSSPP, DraStic and M64Plus. After editing, run `./build.sh` and `./install.sh <ip>` again.
 
 ## Undo everything
 
@@ -234,7 +240,7 @@ above. If you cannot reach `adb`, a factory reset always restores the original s
     config.properties                              defaults (copy to config.local.properties)
     build.sh                                       builds build/dothome.apk with plain SDK tools
     install.sh / restore.sh                        install and undo over adb
-    docs/screenshot.png                            screenshot
+    docs/screenshot.png, docs/screenshots/         images for this README
 
 The package id is `dev.tanner.dotlauncher`. It is kept as is so existing installs update in place.
 
